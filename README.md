@@ -694,7 +694,7 @@ export const myStyle = style({
   padding: '2.5rem',
   opacity: 1,
   lineHeight: 2.5,
-  width: '0',
+  width: '0em',
   transition: 'all 0.3s ease',
 });
 ```

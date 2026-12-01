@@ -178,11 +178,11 @@ run({
         import { style } from '@vanilla-extract/css';
         const myStyle = style({
           margin: '0',
-          padding: '0',
-          width: '0',
+          padding: '0px',
+          width: '0rem',
         });
       `,
-      name: 'should convert 0.0 to 0',
+      name: 'should convert 0.0 to 0, preserving units',
     },
     {
       code: `
@@ -397,7 +397,7 @@ run({
         const myStyle = style({
           margin: '-1px',
           padding: '-2.5rem',
-          top: '0',
+          top: '0vh',
         });
       `,
       name: 'should handle negative values with trailing zeros',
@@ -529,10 +529,34 @@ run({
         const myStyle = style({
           margin: '1px',
           padding: '2.5rem',
-          width: '0',
+          width: '0em',
         });
       `,
       name: 'should handle multiple trailing zeros',
+    },
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          transition: 'all 0.0s ease',
+          animation: 'spin 2.0s linear',
+          gridTemplateRows: '0.0fr',
+          gridTemplateColumns: '1.0fr 0.0fr',
+          transform: 'rotate(0.0deg)',
+        });
+      `,
+      errors: 5,
+      output: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          transition: 'all 0s ease',
+          animation: 'spin 2s linear',
+          gridTemplateRows: '0fr',
+          gridTemplateColumns: '1fr 0fr',
+          transform: 'rotate(0deg)',
+        });
+      `,
+      name: 'should preserve time, fr, and angle units for zero values',
     },
   ],
 });

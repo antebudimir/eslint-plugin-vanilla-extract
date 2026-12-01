@@ -33,11 +33,11 @@ export const checkTrailingZero = (value: string): { hasTrailingZero: boolean; fi
 
   const [, minus = '', integerPart, significantFractional = '', , unit = ''] = match;
 
-  // Handle special case: 0.0 or 0.00 etc. should become just "0"
+  // Handle special case: 0.0 or 0.00 etc. should become "0" with unit if present
   if (integerPart === '0' && !significantFractional) {
     return {
       hasTrailingZero: true,
-      fixed: '0',
+      fixed: unit ? `0${unit}` : '0',
     };
   }
 
