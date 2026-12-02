@@ -21,6 +21,32 @@ Comprehensive ESLint plugin for vanilla-extract that enforces best practices in 
 
 ![Plugin Demo](https://github.com/user-attachments/assets/93ba118d-84df-4da0-ac68-fdb429e581d6)
 
+## Version Compatibility
+
+This plugin is published as two version lines:
+
+| Version | Node.js | ESLint | Status |
+| --- | --- | --- | --- |
+| **v2.x** (latest) | ≥ 20.19 | 8.57, 9.x, 10.x (CI-tested) | Active development, adds ESLint 10 support |
+| **v1.x** (maintenance) | ≥ 18.18 | 8.57, 9.x | Bug-fix backports only, no ESLint 10 support |
+
+### Which version should you use?
+
+- **Use v2.x** (the default install) on Node.js ≥ 20.19 — supports ESLint 8.57, 9.x, and 10.x.
+- **Use v1.x** if you're on Node.js < 20.19 (including Node 18.18). v1.x receives bug-fix backports but no new features or ESLint 10 support.
+
+### Installation
+
+```bash
+# Latest v2.x (Node.js >= 20.19)
+npm install --save-dev @antebudimir/eslint-plugin-vanilla-extract
+
+# v1.x maintenance line (Node.js >= 18.18)
+npm install --save-dev @antebudimir/eslint-plugin-vanilla-extract@1
+```
+
+> **Note:** Both lines support ESLint 8.57; the main reason to pin `@1` is running Node.js below 20.19. ESLint 8 reached EOL in October 2024, so upgrading to ESLint 9+ (and v2) is recommended when possible.
+
 ## Features
 
 - Enforces CSS property ordering in vanilla-extract style objects with two available presets:
