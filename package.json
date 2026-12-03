@@ -1,6 +1,6 @@
 {
   "name": "@antebudimir/eslint-plugin-vanilla-extract",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Comprehensive ESLint plugin for vanilla-extract with CSS property ordering, style validation, and best practices enforcement. Supports alphabetical, concentric and custom CSS ordering, auto-fixing, and zero-runtime safety.",
   "author": "Ante Budimir",
   "license": "MIT",
@@ -44,9 +44,10 @@
   "scripts": {
     "build": "tsc",
     "test:integration": "bash scripts/integration-test.sh",
+    "check:runtime-deps": "node scripts/check-runtime-deps.mjs",
     "format": "prettier --write .",
     "lint": "eslint src --ext .ts --fix --max-warnings 0",
-    "prepublishOnly": "pnpm run lint && pnpm run build",
+    "prepublishOnly": "pnpm run lint && pnpm run build && pnpm run check:runtime-deps",
     "publish": "pnpm publish --access public",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -69,7 +70,8 @@
   },
   "dependencies": {
     "@babel/parser": "^7.28.5",
-    "@babel/types": "^7.28.5"
+    "@babel/types": "^7.28.5",
+    "@typescript-eslint/utils": "^8.71.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
@@ -77,7 +79,6 @@
     "@typescript-eslint/eslint-plugin": "^8.71.2",
     "@typescript-eslint/parser": "^8.71.2",
     "@typescript-eslint/rule-tester": "^8.71.2",
-    "@typescript-eslint/utils": "^8.71.2",
     "@vanilla-extract/css": "^1.17.1",
     "@vanilla-extract/recipes": "^0.5.5",
     "@vanilla-extract/sprinkles": "^1.6.0",

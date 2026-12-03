@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-02
+
+- Fix [issue #20](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/20) - plugin failed to load when `@typescript-eslint/utils` wasn't installed
+  - `@typescript-eslint/utils` is used at runtime (the `AST_NODE_TYPES` enum) and was only declared in `devDependencies`, so compiled `dist` output threw `ERR_MODULE_NOT_FOUND` on import in a clean install
+  - Moved `@typescript-eslint/utils` into `dependencies`
+
 ## [2.0.1] - 2026-12-01
 
 - Fix [issue #17](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/17) - `no-trailing-zero` autofix now preserves units for 0.0 values
