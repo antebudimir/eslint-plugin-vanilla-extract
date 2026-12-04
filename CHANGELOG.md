@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.4] - 2026-12-05
+
+- Fix [issue #19](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/19) - property order autofix now keeps shorthands before their longhands
+  - CSS shorthands must appear before their longhands, otherwise the shorthand overrides the longhand and changes the resulting styles
+  - Added a shorthand-aware comparator that enforces this constraint as a hard override for all ordering rules (`concentric-order`, `alphabetical-order`, `custom-order`)
+  - Examples of affected shorthands: `inset` (resets `top`/`right`/`bottom`/`left`), `font` (resets `line-height`), `place-items` (resets `align-items`/`justify-items`), `flex-flow` (resets `flex-direction`/`flex-wrap`)
+  - The fix also reorders the `concentric-groups.ts` data as defense-in-depth: shorthands now appear before their longhands within each group, and `line-height` moved from `textSpacing` into the `font` group
+
 ## [2.0.3] - 2026-12-04
 
 - Fix [issue #18](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/18) - `no-zero-unit` no longer rewrites zero values where the unit changes meaning

@@ -5,6 +5,13 @@ export const concentricGroups: { [key: string]: string[] } = {
   position: [
     'position',
     'z-index',
+    'inset',
+    'inset-block',
+    'inset-inline',
+    'inset-block-start',
+    'inset-block-end',
+    'inset-inline-start',
+    'inset-inline-end',
     'top',
     'right',
     'bottom',
@@ -13,18 +20,11 @@ export const concentricGroups: { [key: string]: string[] } = {
     'offset-path',
     'offset-distance',
     'offset-rotate',
-    'inset',
-    'inset-block',
-    'inset-block-start',
-    'inset-block-end',
-    'inset-inline',
-    'inset-inline-start',
-    'inset-inline-end',
   ],
 
   display: ['display', 'float', 'clear', 'isolation', 'appearance'],
 
-  flex: ['flex', 'flex-basis', 'flex-direction', 'flex-flow', 'flex-grow', 'flex-shrink', 'flex-wrap'],
+  flex: ['flex', 'flex-basis', 'flex-flow', 'flex-direction', 'flex-grow', 'flex-shrink', 'flex-wrap'],
 
   grid: [
     'grid',
@@ -48,15 +48,15 @@ export const concentricGroups: { [key: string]: string[] } = {
   ],
 
   alignment: [
+    'place-content',
+    'place-items',
+    'place-self',
     'align-content',
     'align-items',
     'align-self',
     'justify-content',
     'justify-items',
     'justify-self',
-    'place-content',
-    'place-items',
-    'place-self',
     'order',
     'gap',
     'row-gap',
@@ -296,7 +296,6 @@ export const concentricGroups: { [key: string]: string[] } = {
   ],
 
   textSpacing: [
-    'line-height',
     'word-spacing',
     'letter-spacing',
     'white-space',
@@ -321,6 +320,7 @@ export const concentricGroups: { [key: string]: string[] } = {
     'font-feature-settings',
     'font-kerning',
     'font-optical-sizing',
+    'line-height',
   ],
 
   content: ['content', 'quotes'],

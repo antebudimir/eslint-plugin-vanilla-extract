@@ -248,5 +248,26 @@ run({
     });
   `,
     },
+
+    // Regression test for issue #19: shorthand must come before longhand
+    // placeItems is a shorthand of alignItems and justifyItems
+    // Even with custom groups, shorthand constraint overrides
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ alignItems: 'start', placeItems: 'center' });
+      `,
+      options: [
+        {
+          groupOrder: ['alignment'],
+          sortRemainingProperties: 'concentric',
+        },
+      ],
+      errors: [{ messageId: 'incorrectOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ placeItems: 'center', alignItems: 'start' });
+      `,
+    },
   ],
 });

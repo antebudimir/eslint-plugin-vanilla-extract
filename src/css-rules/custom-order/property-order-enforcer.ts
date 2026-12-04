@@ -1,4 +1,5 @@
 import type { Rule } from 'eslint';
+import { createShorthandAwareComparator } from '../shared-utils/compare-shorthand-aware.js';
 import { generateFixesForCSSOrder } from '../shared-utils/css-order-fixer.js';
 import { createCSSPropertyPriorityMap } from '../shared-utils/css-property-priority-map.js';
 import type { CSSPropertyInfo, SortRemainingProperties } from '../concentric-order/types.js';
@@ -26,7 +27,7 @@ export const enforceCustomGroupOrder = (
   if (cssPropertyInfoList.length > 1) {
     const cssPropertyPriorityMap = createCSSPropertyPriorityMap(userDefinedGroups);
 
-    const compareProperties = (firstProperty: CSSPropertyInfo, secondProperty: CSSPropertyInfo) => {
+    const comparePropertiesBase = (firstProperty: CSSPropertyInfo, secondProperty: CSSPropertyInfo) => {
       const firstPropertyInfo = cssPropertyPriorityMap.get(firstProperty.name) || {
         groupIndex: Infinity,
         positionInGroup: Infinity,
@@ -59,6 +60,11 @@ export const enforceCustomGroupOrder = (
         );
       }
     };
+
+    const compareProperties = createShorthandAwareComparator(
+      comparePropertiesBase,
+      (propertyInfo) => propertyInfo.name,
+    );
 
     const sortedPropertyList = [...cssPropertyInfoList].sort(compareProperties);
 

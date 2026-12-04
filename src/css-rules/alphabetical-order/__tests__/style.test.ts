@@ -190,5 +190,20 @@ run({
         });
       `,
     },
+
+    // Regression test for issue #19: shorthand must come before longhand
+    // placeItems is a shorthand of alignItems and justifyItems
+    // Alphabetically, alignItems < placeItems, but shorthand constraint overrides
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ alignItems: 'start', placeItems: 'center' });
+      `,
+      errors: [{ messageId: 'alphabeticalOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ placeItems: 'center', alignItems: 'start' });
+      `,
+    },
   ],
 });

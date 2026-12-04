@@ -125,5 +125,58 @@ run({
         });
       `,
     },
+
+    // Regression test for issue #19: shorthand must come before longhand
+    // inset is a shorthand of top, right, bottom, left
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const a = style({ top: 10, inset: 0 });
+      `,
+      errors: [{ messageId: 'incorrectOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const a = style({ inset: 0, top: 10 });
+      `,
+    },
+
+    // flexFlow is a shorthand of flexDirection and flexWrap
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const b = style({ flexDirection: 'row', flexWrap: 'wrap', flexFlow: 'row wrap' });
+      `,
+      errors: [{ messageId: 'incorrectOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const b = style({ flexFlow: 'row wrap', flexDirection: 'row', flexWrap: 'wrap' });
+      `,
+    },
+
+    // placeItems is a shorthand of alignItems and justifyItems
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ alignItems: 'start', placeItems: 'center' });
+      `,
+      errors: [{ messageId: 'incorrectOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const c = style({ placeItems: 'center', alignItems: 'start' });
+      `,
+    },
+
+    // font is a shorthand that includes lineHeight
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        export const d = style({ lineHeight: 2, font: '12px Arial' });
+      `,
+      errors: [{ messageId: 'incorrectOrder' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        export const d = style({ font: '12px Arial', lineHeight: 2 });
+      `,
+    },
   ],
 });

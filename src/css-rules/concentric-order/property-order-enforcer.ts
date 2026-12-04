@@ -1,4 +1,5 @@
 import type { Rule } from 'eslint';
+import { createShorthandAwareComparator } from '../shared-utils/compare-shorthand-aware.js';
 import { generateFixesForCSSOrder } from '../shared-utils/css-order-fixer.js';
 import type { CSSPropertyInfo } from './types.js';
 
@@ -28,7 +29,7 @@ const reportOrderingIssue = (
         fixer,
         ruleContext,
         cssPropertyInfoList,
-        compareProperties,
+        shorthandAwareComparator,
         (propertyInfo) => propertyInfo.node as Rule.Node,
       ),
   });
@@ -47,6 +48,12 @@ const compareProperties = (firstProperty: CSSPropertyInfo, secondProperty: CSSPr
   }
   return firstProperty.positionInGroup - secondProperty.positionInGroup;
 };
+
+/**
+ * Shorthand-aware comparator that enforces the shorthand constraint as a hard override.
+ * Shorthands must always appear before their longhands, regardless of group ordering.
+ */
+const shorthandAwareComparator = createShorthandAwareComparator(compareProperties, (propertyInfo) => propertyInfo.name);
 
 /**
  * Enforces concentric ordering of CSS properties.
@@ -73,7 +80,7 @@ export const enforceConcentricCSSOrder = (
     }));
 
     const violatingPair = propertyPairs.find(
-      ({ currentProperty, nextProperty }) => compareProperties(currentProperty, nextProperty) > 0,
+      ({ currentProperty, nextProperty }) => shorthandAwareComparator(currentProperty, nextProperty) > 0,
     );
 
     if (violatingPair) {
