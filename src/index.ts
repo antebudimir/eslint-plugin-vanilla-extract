@@ -13,7 +13,7 @@ import preferThemeTokensRule from './css-rules/prefer-theme-tokens/index.js';
 const vanillaExtract = {
   meta: {
     name: '@antebudimir/eslint-plugin-vanilla-extract',
-    version: '2.0.2',
+    version: '2.0.3',
   },
   rules: {
     'alphabetical-order': alphabeticalOrderRule,

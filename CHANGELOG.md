@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-12-04
+
+- Fix [issue #18](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/18) - `no-zero-unit` no longer rewrites zero values where the unit changes meaning
+  - `flex: '0px'` (flex-basis) is no longer rewritten to `'0'` (flex-grow)
+  - `0fr` is no longer rewritten to `0` (flexible vs. fixed grid track)
+  - Custom properties (`vars: { '--gap': '0px' }`) are no longer rewritten, since `0` and `0px` are different tokens and a rewrite can invalidate consuming expressions such as `calc(1rem + var(--gap))`
+  - Unresolvable computed keys (`{ [prop]: '0px' }`) are skipped; nested objects under them are still checked
+  - **Upgrade note:** if the previous autofix mangled values like `flex: '0'` or `--gap: '0'` in your codebase, it's safe to upgrade & worth re-checking those values
+  - Zero units are now matched case-insensitively (`0PX`, `0REM` are reported)
+
 ## [2.0.2] - 2026-12-02
 
 - Fix [issue #20](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/20) - plugin failed to load when `@typescript-eslint/utils` wasn't installed
