@@ -88,6 +88,27 @@ run({
     `,
       name: 'should handle missing globalFontFace style argument',
     },
+    {
+      name: 'issue #18: flex basis, grid tracks and custom properties keep their units',
+      code: `
+        import { style, globalStyle } from '@vanilla-extract/css';
+        export const example = style({
+          vars: { '--gap': '0px' },
+          flex: '0px',
+          gridTemplateRows: '0fr',
+          gridAutoRows: '0fr',
+        });
+        globalStyle(':root', { '--gap': '0rem' });
+      `,
+    },
+    {
+      name: 'skips unresolvable computed keys',
+      code: `
+        import { style } from '@vanilla-extract/css';
+        const prop = 'margin';
+        export const s = style({ [prop]: '0px' });
+      `,
+    },
   ],
   invalid: [
     {
@@ -336,6 +357,59 @@ run({
     });
   `,
       name: 'should convert negative zero with units to simple zero',
+    },
+
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          flexBasis: '0px',
+          flexGrow: '0px',
+        });
+      `,
+      errors: [{ messageId: 'noZeroUnit' }, { messageId: 'noZeroUnit' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          flexBasis: '0',
+          flexGrow: '0',
+        });
+      `,
+      name: 'pinning: flexBasis and flexGrow zeros are still reported and fixed (only the flex shorthand is excluded)',
+    },
+
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          margin: '0PX',
+          padding: '0REM',
+        });
+      `,
+      errors: [{ messageId: 'noZeroUnit' }, { messageId: 'noZeroUnit' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        const myStyle = style({
+          margin: '0',
+          padding: '0',
+        });
+      `,
+      name: 'should handle uppercase units (units are case-insensitive in CSS)',
+    },
+
+    {
+      code: `
+        import { style } from '@vanilla-extract/css';
+        const prop = 'margin';
+        export const s = style({ [prop]: { marginTop: '0px' } });
+      `,
+      errors: [{ messageId: 'noZeroUnit' }],
+      output: `
+        import { style } from '@vanilla-extract/css';
+        const prop = 'margin';
+        export const s = style({ [prop]: { marginTop: '0' } });
+      `,
+      name: 'still recurses into nested objects under computed keys',
     },
   ],
 });

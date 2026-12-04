@@ -838,6 +838,14 @@ export const myStyle = style({
 });
 ```
 
+The rule preserves values where the unit changes meaning:
+
+- `flex: '0px'` (flex-basis) is not rewritten to `'0'` (flex-grow)
+- `0fr` is never rewritten to `0` (flexible vs. fixed grid track)
+- Custom properties (`vars: { '--gap': '0px' }`) are token streams and are left untouched
+
+Note: only values that are *entirely* a zero with a unit are detected (e.g. `'0px'`). Zeros inside compound values (e.g. `padding: '0px 10px'`) are not reported.
+
 ### vanilla-extract/prefer-logical-properties
 
 This rule enforces the use of CSS logical properties instead of physical (directional) properties in vanilla-extract style declarations. Logical properties adapt to different writing directions (LTR/RTL) and writing modes, making your styles more internationalization-friendly. Supports 140+ property mappings across margin, padding, border, inset, size, overflow, and scroll properties. Configurable allowlist lets you permit specific properties via the `allow` option (supports both camelCase and kebab-case).

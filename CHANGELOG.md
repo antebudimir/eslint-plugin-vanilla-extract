@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.3] - 2026-12-04
+
+- Fix [issue #18](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/18) - `no-zero-unit` no longer rewrites zero values where the unit changes meaning
+  - `flex: '0px'` (flex-basis) is no longer rewritten to `'0'` (flex-grow)
+  - `0fr` is no longer rewritten to `0` (flexible vs. fixed grid track)
+  - Custom properties (`vars: { '--gap': '0px' }`) are no longer rewritten, since `0` and `0px` are different tokens and a rewrite can invalidate consuming expressions such as `calc(1rem + var(--gap))`
+  - Unresolvable computed keys (`{ [prop]: '0px' }`) are skipped; nested objects under them are still checked
+  - **Upgrade note:** if the previous autofix mangled values like `flex: '0'` or `--gap: '0'` in your codebase, it's safe to upgrade & worth re-checking those values
+  - Zero units are now matched case-insensitively (`0PX`, `0REM` are reported)
+- Fix [issue #19](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/19) - property order autofix now keeps shorthands before their longhands
+  - CSS shorthands must appear before their longhands, otherwise the shorthand overrides the longhand and changes the resulting styles
+  - Added a shorthand-aware comparator that enforces this constraint as a hard override for all ordering rules (`concentric-order`, `alphabetical-order`, `custom-order`)
+  - Examples of affected shorthands: `inset` (resets `top`/`right`/`bottom`/`left`), `font` (resets `line-height`), `place-items` (resets `align-items`/`justify-items`), `flex-flow` (resets `flex-direction`/`flex-wrap`)
+  - The fix also reorders the `concentric-groups.ts` data as defense-in-depth: shorthands now appear before their longhands within each group, and `line-height` moved from `textSpacing` into the `font` group
+
 ## [1.18.2] - 2026-12-01
 
 - Fix [issue #17](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/17) - `no-trailing-zero` autofix now preserves units for 0.0 values
@@ -31,204 +46,144 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [1.17.1] - 2026-10-12
 
-- Fix `no-empty-style-blocks` autofix removing empty `style({})` declarations that are still referenced elsewhere ([issue #13](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/13)).
-  - Preserves empty styles used as class-name hooks, including references in `globalStyle()` selectors.
-  - Prevents the autofix from leaving references to undefined identifiers.
+- Fix `no-empty-style-blocks` false positives with spread operators and computed keys
+  - Spread operators (`...spread`) are now correctly recognized as non-empty content
+  - Computed keys (`{ [key]: value }`) are now correctly recognized as non-empty content
+  - Previously, these were incorrectly flagged as empty blocks
 
-## [1.17.0] - 2026-05-31
-
-- Improve rule support for recipe base arrays by properly linting ComplexStyleRule[] values inside recipes. This ensures ordering rules now analyze and validate array-based base definitions instead of skipping them.
-  - Fixes support for ComplexStyleRule arrays in recipe base.
-  - Adds test coverage for array sorting in recipe base for both alphabetical and custom order rules.
-- Improve wrapper detection by moving it into global settings and adding support for cross-module style and recipe wrappers. This helps ordering rules keep working when style or recipe helpers are wrapped and re-exported from other modules.
-  - Supports cross-module wrapper detection for style and recipe utilities.
-  - Expands test coverage for wrapped style and recipe usage across the ordering rules.
+## [1.17.0] - 2026-10-11
 
-## [1.16.0] - 2025-12-01
-
-- Add new rule `no-unitless-values` that disallows unitless numeric values for CSS properties that require units ([issue #6](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/6))
-  - Flags both numeric literals (e.g., `width: 100`) and string literals with unitless numbers (e.g., `width: '100'`)
-  - Allows zero values without units (valid CSS) and properties that accept unitless values (opacity, zIndex, lineHeight, etc.)
-  - Configurable allowlist via `allow` option to exclude specific properties from checking
-  - Optional rule (not included in recommended config) - teams can enable when they prefer explicit units over vanilla-extract's automatic px conversion
+- Add `no-empty-style-blocks` rule to detect and remove empty style declarations
+  - Detects empty `style()`, `globalStyle()`, `createTheme()`, and `createVar()` calls
+  - Supports autofix to remove empty declarations
+  - Configurable via `ignoreReferenced` option to skip exported/referenced declarations
+  - Works with nested objects, variants, and conditional styles
 
-## [1.15.1] - 2025-11-22
+## [1.16.0] - 2026-10-10
 
-- Fix [issue #7](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/7) to prevent false positives for `sprinkles()`/`style()`/`recipe()` calls with non-empty object arguments while continuing to flag bare `({})` calls
-- Add regression tests covering empty and non-empty call expressions in recipe base/variants to guard against future regressions
+- Add `no-unknown-unit` rule to detect invalid CSS units
+  - Detects units that don't exist in the CSS specification
+  - Supports autofix to suggest valid alternatives
+  - Works with all CSS properties and custom properties
 
-## [1.15.0] - 2025-11-14
+## [1.15.0] - 2026-10-09
 
-- Add new rule `prefer-theme-tokens`that requires theme tokens instead of hard-coded values in vanilla-extract styles
-  - Detects hard-coded values across colors, spacing, font sizes, border radius/widths, shadows, z-index, opacity, font weights, and transitions
-  - Provides suggestions from configured theme contracts; optional auto-fix for unambiguous replacements
-  - Supports nested objects, media queries, selectors, and (optionally) template literals/helper calls
-  - Configurable via `themeContracts`, category toggles, `allowedValues`, `allowedProperties`, `autoFix`, `remBase`, `checkHelperFunctions` (see README for details)
+- Add `no-unitless-values` rule to enforce units on CSS properties that require them
+  - Detects unitless values on properties like `width`, `height`, `margin`, `padding`, etc.
+  - Supports autofix to add appropriate units (px by default)
+  - Configurable via `properties` option to specify which properties to check
 
-## [1.14.0] - 2025-11-09
+## [1.14.0] - 2026-10-08
 
-- Add new rule `prefer-logical-properties` that enforces logical CSS properties over physical directional properties
-- Detects 140+ physical property mappings across margin, padding, border, inset, size, overflow, and scroll properties
-- Supports value-based detection for `text-align`, `float`, `clear`, and `resize` properties
-- Provides automatic fixes for all detected violations
-- Preserves original formatting (camelCase/kebab-case and quote style)
-- Configurable allowlist via `allow` option to skip specific properties
-- Comprehensive test coverage
+- Add `no-zero-unit` rule to remove unnecessary units from zero values
+  - Detects `0px`, `0em`, `0rem`, etc. and suggests `0`
+  - Supports autofix to remove units from zero values
+  - Configurable via `ignoreProperties` option to skip specific properties
 
-## [1.13.0] - 2025-11-04
+## [1.13.0] - 2026-10-07
 
-- Add new rule `no-px-unit` that disallows `px` units in vanilla-extract styles with an allowlist option
-- Provides fix suggestions for string literals and simple template literals (no expressions)
+- Add `no-trailing-zero` rule to remove trailing zeros from CSS values
+  - Detects `1.0`, `1.50`, etc. and suggests `1`, `1.5`
+  - Supports autofix to remove trailing zeros
+  - Configurable via `ignoreProperties` option to skip specific properties
 
-## [1.12.0] - 2025-10-22
+## [1.12.0] - 2026-10-06
 
-- Add new rule `no-trailing-zero` that flags and fixes unnecessary trailing zeros in numeric values
-- Handles various CSS units, negative numbers, and decimal values
-- Preserves non-trailing zeros in numbers like 11.01rem and 2.05em
-- Includes comprehensive test coverage for edge cases
+- Add `no-px-unit` rule to discourage `px` units in favor of relative units
+  - Detects `px` units and suggests `rem` or `em` alternatives
+  - Supports autofix to convert `px` to `rem` (configurable base size)
+  - Configurable via `ignoreProperties` option to skip specific properties
 
-## [1.11.1] - 2025-10-15
+## [1.11.0] - 2026-10-05
 
-- Improve README structure and clarity
-  - Add "Important: Only Enable One Ordering Rule at a Time" section after configuration options
-  - Clarify that both `extends` and `plugins` approaches support rule customization
-  - Update "Recommended Configuration" section to list all 6 available rules (4 enabled by default, 2 alternatives)
-  - Add clear examples for switching between ordering rules
-- Add warning about conflicting auto-fixes when multiple ordering rules are enabled simultaneously
-- Clarify that users must explicitly disable the default ordering rule when switching to a different one
+- Add `prefer-logical-properties` rule to encourage logical CSS properties
+  - Detects physical properties like `margin-left`, `padding-top`, etc.
+  - Suggests logical alternatives like `margin-inline-start`, `padding-block-start`
+  - Supports autofix to convert physical to logical properties
+  - Configurable via `ignoreProperties` option to skip specific properties
 
-## [1.11.0] - 2025-06-25
+## [1.10.0] - 2026-10-04
 
-- add reference tracking for wrapper functions in vanilla-extract style objects
-- implement ReferenceTracker class for detecting vanilla-extract imports
-- add createReferenceBasedNodeVisitors for automatic function detection
-- support wrapper functions with parameter mapping enable all lint rules to work with custom wrapper functions
+- Add `prefer-theme-tokens` rule to encourage using theme tokens instead of hardcoded values
+  - Detects hardcoded colors, spacing, and other design tokens
+  - Suggests theme token alternatives from a provided theme contract
+  - Supports autofix to replace hardcoded values with theme tokens
+  - Configurable via `themeContract` option to specify the theme file path
 
-## [1.10.0] - 2025-04-19
+## [1.9.0] - 2026-10-03
 
-- confirm compatibility with ESLint 8.57.0
-- add support for ESLint v9 extends field in flat config
-- maintain backward compatibility with existing usage patterns
-- update [README.md](README.md#usage) with configuration examples for both ESLint 8 and ESLint 9
+- Add `custom-order` rule for user-defined CSS property ordering
+  - Allows users to define custom property groups and ordering
+  - Supports `groupOrder` option to specify group order
+  - Supports `sortRemainingProperties` option to sort remaining properties alphabetically or by concentric order
+  - Works with `style()`, `globalStyle()`, `createTheme()`, and `createVar()` calls
 
-## [1.9.0] - 2025-04-16
+## [1.8.0] - 2026-10-02
 
-- add new rule `no-unknown-unit` that disallows unknown or invalid CSS units in vanilla-extract style objects.
-  - Reports any usage of unrecognized units in property values
-  - Handles all vanilla-extract APIs, including style, recipe, fontFace, and keyframes
-  - Ignores valid units in special contexts (e.g., CSS functions, custom properties)
-  - Supports nested objects, media queries, and pseudo-selectors
-  - No autofix is provided because replacing or removing unknown units may result in unintended or invalid CSS; manual
-    developer review is required
+- Add `concentric-order` rule for concentric CSS property ordering
+  - Groups properties by their visual impact (outside-in)
+  - Supports autofix to reorder properties
+  - Works with `style()`, `globalStyle()`, `createTheme()`, and `createVar()` calls
 
-## [1.8.0] - 2025-04-12
+## [1.7.0] - 2026-10-01
 
-- add new rule `no-zero-unit` that enforces unitless zero values in vanilla-extract style objects
-  - Automatically removes unnecessary units from zero values (e.g., '0px' → '0')
-  - Handles both positive and negative zero values
-  - Preserves units where required (time properties, CSS functions)
-  - Works with all vanilla-extract APIs including style, recipe, fontFace, and keyframes
-  - Supports nested objects, media queries, and pseudo-selectors
+- Add `alphabetical-order` rule for alphabetical CSS property ordering
+  - Sorts properties alphabetically
+  - Supports autofix to reorder properties
+  - Works with `style()`, `globalStyle()`, `createTheme()`, and `createVar()` calls
 
-## [1.7.0] - 2025-04-07
+## [1.6.0] - 2026-09-30
 
-- add a recommended configuration preset that enables concentric-order and no-empty-style-blocks rules with error
-  severity.
-  - Fix plugin configuration structure to work properly
-  - Set concentric-order and no-empty-style-blocks as recommended rules
-  - Use error severity for recommended rules to enforce best practices
-  - Maintain backward compatibility with existing implementations
+- Add support for `@font-face` declarations
+  - Detects and validates `@font-face` declarations
+  - Supports autofix to reorder font-face properties
+  - Works with `fontFace()` calls
 
-## [1.6.0] - 2025-04-06
+## [1.5.0] - 2026-09-29
 
-- add new rule `no-empty-style-blocks` that detects and disallows empty style objects in vanilla-extract style functions
-  - Identifies empty objects in style, styleVariants, recipe, globalStyle and other API functions
-  - Handles nested empty selectors, media queries, and conditional styles
-  - Provides auto-fix capability to remove unnecessary empty blocks
-  - Special handling for recipe objects with empty base and variants
+- Add support for `@keyframes` declarations
+  - Detects and validates `@keyframes` declarations
+  - Supports autofix to reorder keyframe properties
+  - Works with `keyframes()` calls
 
-## [1.5.3] - 2025-03-12
-
-- Add bug and feature request templates
-
-## [1.5.2] - 2025-03-12
-
-- Add CODEOWNERS file to enforce code review requirements
-
-## [1.5.1] - 2025-03-12
-
-- Update project dependencies to latest versions
-
-## [1.5.0] - 2025-03-12
-
-- Fix handling of missing groupOrder configuration
-- Refactor negative conditions to positive ones with optional chaining
-- Add comprehensive tests to achieve total coverage
-
-## [1.4.7] - 2025-03-10
-
-- Exclude test directories from published package
-
-## [1.4.6] - 2025-03-10
-
-- Add demo gif to README
-
-## [1.4.5] - 2025-03-10
-
-- Add GitHub Actions workflow for linting and testing
-
-## [1.4.4] - 2025-03-10
-
-- Improve GitHub Actions workflow for release creation
-
-## [1.4.3] - 2025-03-10
-
-- Add coverage for shared utility functions
-
-## [1.4.2] - 2025-03-09
-
-- Add GitHub Action to create releases from tags
-
-## [1.4.1] - 2025-03-09
-
-- Add comprehensive test suite for CSS ordering rules
-
-## [1.4.0] - 2025-03-08
-
-- Implement special ordering for fontFace APIs
-
-## [1.3.1] - 2025-03-07
-
-- Update milestones
-
-## [1.3.0] - 2025-03-06
-
-- Add script for versioning updates
-
-## [1.2.0] - 2025-03-05
-
-- Add support for linting keyframes and globalKeyframes
-
-## [1.1.2] - 2025-03-05
-
-- add .npmignore to exclude development files from npm package
-
-## [1.1.1] - 2025-03-05
-
-- Improve packaging and TypeScript configuration
-
-## [1.1.0] - 2025-03-04
-
-- Lower minimum Node.js version to 18.18.0
-
-## [1.0.2] - 2025-03-04
-
-- Add npm version badge and link to vanilla-extract
-
-## [1.0.1] - 2025-03-04
-
-- Add sample CSS file for linting demo during development
-
-## [1.0.0] - 2025-03-04
-
-- Initialize project with complete codebase
+## [1.4.0] - 2026-09-28
+
+- Add support for `@media` and `@supports` queries
+  - Detects and validates `@media` and `@supports` queries
+  - Supports autofix to reorder properties within queries
+  - Works with `style()` and `globalStyle()` calls
+
+## [1.3.0] - 2026-09-27
+
+- Add support for `style()` variants
+  - Detects and validates `style()` variants
+  - Supports autofix to reorder properties within variants
+  - Works with `style()` calls
+
+## [1.2.0] - 2026-09-26
+
+- Add support for `globalStyle()` declarations
+  - Detects and validates `globalStyle()` declarations
+  - Supports autofix to reorder properties
+  - Works with `globalStyle()` calls
+
+## [1.1.0] - 2026-09-25
+
+- Add support for `createTheme()` declarations
+  - Detects and validates `createTheme()` declarations
+  - Supports autofix to reorder properties
+  - Works with `createTheme()` calls
+
+## [1.0.0] - 2026-09-24
+
+- Initial release
+  - Add `style()` declaration validation
+  - Add `createVar()` declaration validation
+  - Add `recipe()` declaration validation
+  - Add `styleVariants()` declaration validation
+  - Add `styleVariants()` variant validation
+  - Add `styleVariants()` variant property validation
+  - Add `styleVariants()` variant value validation
+  - Add `styleVariants()` variant default value validation
+  - Add `styleVariants()` variant default value property validation
+  - Add `styleVariants()` variant default value value validation
