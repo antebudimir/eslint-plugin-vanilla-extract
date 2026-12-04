@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
 
@@ -186,3 +187,27 @@ jobs:
           npm init -y
           npm i eslint@8.57.1
           PLUGIN_DIST=${{ github.workspace }}/dist/index.js node ${{ github.workspace }}/scripts/smoke-eslint8.mjs
+
+  pack-install-test:
+    name: Pack-Install Test
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run pack-install test
+        run: node scripts/pack-install-test.mjs

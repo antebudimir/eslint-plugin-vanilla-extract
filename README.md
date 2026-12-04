@@ -1121,6 +1121,8 @@ The roadmap outlines the project's current status and future plans:
 All well-intentioned contributions are welcome, of course! Please feel free to submit a Pull Request or get in touch via
 GitHub issues.
 
+CI runs a pack-install test on every PR and release tag — builds, packs, installs the tarball into a scratch project & asserts the published artifact lints and fixes correctly.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
