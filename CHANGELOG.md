@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.18.3] - 2026-12-04
+## [1.18.3] - 2026-12-05
 
 - Fix [issue #18](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/18) - `no-zero-unit` no longer rewrites zero values where the unit changes meaning
   - `flex: '0px'` (flex-basis) is no longer rewritten to `'0'` (flex-grow)
@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Added a shorthand-aware comparator that enforces this constraint as a hard override for all ordering rules (`concentric-order`, `alphabetical-order`, `custom-order`)
   - Examples of affected shorthands: `inset` (resets `top`/`right`/`bottom`/`left`), `font` (resets `line-height`), `place-items` (resets `align-items`/`justify-items`), `flex-flow` (resets `flex-direction`/`flex-wrap`)
   - The fix also reorders the `concentric-groups.ts` data as defense-in-depth: shorthands now appear before their longhands within each group, and `line-height` moved from `textSpacing` into the `font` group
+- Fix [issue #20](https://github.com/antebudimir/eslint-plugin-vanilla-extract/issues/20) - plugin failed to load when `@typescript-eslint/utils` wasn't installed
+  - `@typescript-eslint/utils` is used at runtime (the `AST_NODE_TYPES` enum) and was only declared in `devDependencies`, so compiled `dist` output threw `ERR_MODULE_NOT_FOUND` on import in a clean install
+  - Moved `@typescript-eslint/utils` into `dependencies`
 
 ## [1.18.2] - 2026-12-01
 
